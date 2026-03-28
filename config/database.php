@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'central'),
 
     /*
     |--------------------------------------------------------------------------
@@ -30,6 +30,37 @@ return [
     */
 
     'connections' => [
+
+        // ─── Central database (platform-level data: tenants, tiers, central admins) ───
+        'central' => [
+            'driver'    => 'mysql',
+            'host'      => env('CENTRAL_DB_HOST', '127.0.0.1'),
+            'port'      => env('CENTRAL_DB_PORT', '3306'),
+            'database'  => env('CENTRAL_DB_DATABASE', 'wedding_saas_central'),
+            'username'  => env('CENTRAL_DB_USERNAME', 'root'),
+            'password'  => env('CENTRAL_DB_PASSWORD', ''),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
+            'strict'    => true,
+            'engine'    => null,
+        ],
+
+        // ─── Tenant database (template connection — stancl/tenancy rewrites the
+        //     database name per request after resolving the tenant from the domain) ───
+        'tenant' => [
+            'driver'    => 'mysql',
+            'host'      => env('TENANT_DB_HOST', '127.0.0.1'),
+            'port'      => env('TENANT_DB_PORT', '3306'),
+            'database'  => null, // overwritten at runtime by DatabaseTenancyBootstrapper
+            'username'  => env('TENANT_DB_USERNAME', 'root'),
+            'password'  => env('TENANT_DB_PASSWORD', ''),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
+            'strict'    => true,
+            'engine'    => null,
+        ],
 
         'sqlite' => [
             'driver' => 'sqlite',

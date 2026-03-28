@@ -40,6 +40,24 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Tenant staff — email + password auth, scoped to tenant DB
+        'staff' => [
+            'driver' => 'sanctum',
+            'provider' => 'staff',
+        ],
+
+        // Booking customers — OTP or email + password auth, scoped to tenant DB
+        'customer' => [
+            'driver' => 'sanctum',
+            'provider' => 'customers',
+        ],
+
+        // Central platform admins — separate token table on central DB
+        'central' => [
+            'driver' => 'sanctum',
+            'provider' => 'central_admins',
+        ],
     ],
 
     /*
@@ -62,13 +80,23 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => App\Models\Tenant\User::class,
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        'staff' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Tenant\User::class,
+        ],
+
+        'customers' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Tenant\Customer::class,
+        ],
+
+        'central_admins' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Central\CentralAdmin::class,
+        ],
     ],
 
     /*

@@ -1,8 +1,8 @@
 # Backend Implementation Plan — Qasr El Nile (Multi-Tenant)
 
-**Stack:** Laravel 11 · stancl/tenancy · spatie/laravel-permission · Sanctum · Redis · Paymob · Vonage SMS
+**Stack:** Laravel 12 · stancl/tenancy v3 · spatie/laravel-permission v7 · Sanctum v4 · Redis · Paymob · Vonage SMS
 **Architecture:** Hybrid — central DB for global data, per-tenant DB for all booking/operational data
-**Status:** Not yet started
+**Status:** Block 1 complete · Block 3 partial (models + migrations done, provisioning service pending) · Block 4 partial (config + models done, controllers pending)
 
 > Tasks are ordered strictly by dependency. A block cannot begin until all blocks above it are complete.
 > Each block is self-contained and shippable. Do not start block N+1 while block N has unresolved issues.
@@ -12,37 +12,31 @@
 ## BLOCK 1 — Project Bootstrap & Multi-Tenancy Foundation
 > Everything else depends on this. No feature work begins until this block is green.
 
-- [ ] Create new Laravel 12 project
-- [ ] Install and configure `stancl/tenancy` package (v3)
-- [ ] Define the central/tenant database boundary in `tenancy.php` config:
-  - Central models: `Tenant`, `SubscriptionTier`, `TierPermission`, `TenantSubscription`, `ServiceCategory`, `Domain`, `CentralAdmin`
-  - Tenant models: everything else (users, venues, bookings, payments, etc.)
-- [ ] Configure tenant identification strategy: subdomain + custom domain
-- [ ] Create central database migrations (run once, not per-tenant):
-  - `tenants` — id, name, slug, status (active/suspended/trial), created_at
-  - `domains` — id, tenant_id, domain, is_primary, is_custom, verified_at
-  - `subscription_tiers` — id, name, slug, description, monthly_price, is_active, sort_order, created_at
-  - `tier_permissions` — id, tier_id, permission_key (string), permission_value (JSON — allows scalar, bool, or numeric limits)
-  - `tenant_subscriptions` — id, tenant_id, tier_id, status (active/past_due/cancelled), current_period_start, current_period_end, cancelled_at
-  - `central_admins` — id, name, email, password, role (super_admin/support), created_at
-  - `central_admin_personal_access_tokens` — Sanctum tokens for central admins
-- [ ] Create tenant database migration template (runs per new tenant):
-  - users, personal_access_tokens
-  - venues, venue_packages, venue_branches
-  - services, service_packages
-  - guest_sessions, guest_bookings
-  - bookings, booking_items
-  - payments, payment_webhook_logs
-  - availability_blocks
-  - checkin_audit_logs
-  - theme_settings
-  - roles, permissions, model_has_roles, model_has_permissions, role_has_permissions (spatie tables, scoped to tenant DB)
-- [ ] Configure `TenantDatabaseManager` — automate tenant DB creation on `TenantCreated` event
-- [ ] Configure `InitializeTenancyByDomain` middleware — resolve tenant from request host
-- [ ] Confirm central DB queries work inside tenant context using `CentralConnection` trait
-- [ ] Set up `.env` with two DB connections: `central` and `tenant` (dynamic)
+- [x] Create new Laravel 12 project
+- [x] Install and configure `stancl/tenancy` package (v3.10)
+- [x] Install `spatie/laravel-permission` (v7.2)
+- [x] Define the central/tenant database boundary in `tenancy.php` config:
+  - Central models: `Tenant`, `Domain`, `CentralAdmin`
+  - Tenant models: everything else (users, customers, bookings, payments, etc.)
+- [x] Configure tenant identification strategy: `InitializeTenancyByDomain`
+- [x] Create central database migrations:
+  - `tenants` + `domains` — published by stancl
+  - `central_admins` — id, name, email, password, is_super_admin, timestamps
+  - `central_admin_personal_access_tokens` — isolated Sanctum token table on central DB
+- [x] Create tenant database migration template (`database/migrations/tenant/`):
+  - `users` (staff), `customers`, `personal_access_tokens`
+  - `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` (spatie, tenant-scoped)
+  - venues, bookings, payments etc. — pending (Block 5+)
+- [x] Configure `MySQLDatabaseManager` for tenant DB creation
+- [x] Configure `InitializeTenancyByDomain` middleware — registered in `bootstrap/app.php` via `then:` callback
+- [x] Set up `.env` + `.env.example` with two DB connections: `central` and `tenant` (dynamic)
+- [x] Configure `PermissionCacheBootstrapper` — clears spatie in-memory cache on every tenant switch
+- [x] Configure three Sanctum auth guards: `staff`, `customer`, `central`
+- [x] Configure `config/permission.php` — `connection => null` for tenant DB deferral
+- [x] Configure `TenancyServiceProvider` — auto-discovered via package discovery, confirmed in `bootstrap/cache/packages.php`
+- [x] Wire `TenantCreated` event in `AppServiceProvider` → `CreateDatabase` + `MigrateDatabase` jobs run synchronously via `Bus::dispatchSync()` on every new tenant save
+- [x] Delete default `app/Models/User.php` — replaced by `Tenant\User` and `Central\CentralAdmin`
 - [ ] Verify tenancy bootstrap: create one test tenant, seed its DB, confirm isolation
-- [ ] Configure `TenancyServiceProvider` — register all tenant-aware jobs, events, and bootstrappers
 
 ---
 
@@ -74,7 +68,8 @@
 ## BLOCK 3 — Central: Tenant Provisioning & Admin Auth
 > Required before any tenant can log in or operate.
 
-- [ ] Create `CentralAdmin` model with Sanctum tokenable trait (separate token table from tenant users)
+- [x] Create `CentralAdmin` model with Sanctum `HasApiTokens` trait — `newTokenModel()` override routes tokens to `central_admin_personal_access_tokens` on central DB
+- [x] Create `CentralPersonalAccessToken` model — extends Sanctum base, locked to central DB and custom table
 - [ ] Create `CentralAdminController` with `login`, `me`, `logout` — POST `/central/auth/login`
 - [ ] Create `TenantController` (central admin only):
   - `index` — list all tenants with subscription status, usage summary
@@ -104,15 +99,22 @@
 ## BLOCK 4 — Tenant: Auth, Roles & Permission Enforcement
 > Foundation for all tenant-side features. All subsequent tenant APIs are gated by this.
 
-- [ ] Install and configure `spatie/laravel-permission` in tenant context (tenant DB scoped)
+- [x] Install and configure `spatie/laravel-permission` in tenant context (tenant DB scoped via `connection => null`)
+- [x] Create `Tenant\User` model — `HasApiTokens` + `HasRoles`, `$guard_name = 'staff'`, tenant DB connection
+- [x] Create `Tenant\Customer` model — `HasApiTokens` only, supports both OTP and email+password auth, nullable phone+password
+- [x] Create `Central\Tenant` model — extends stancl base, implements `TenantWithDatabase`
+- [x] Register spatie middleware aliases (`role`, `permission`, `role_or_permission`) in `bootstrap/app.php`
+- [x] Scaffold tenant route groups in `routes/tenant.php` — `auth:staff` and `auth:customer` guards
+- [x] Scaffold central route group in `routes/api.php` — `auth:central` guard
 - [ ] Create default role seeder (runs on tenant provisioning):
   - `tenant_admin` — full access within tenant
   - `branch_manager` — manage assigned branches only
   - `checkin_staff` — check-in only, read-only booking view
   - `service_provider` — manage own services, view own bookings
   - `reporting_only` — read-only reports and dashboard
-- [ ] Create `AuthController` (tenant) — `login` (email+password), `me`, `logout`
-- [ ] Apply `auth:sanctum` middleware to all staff/tenant API routes
+- [ ] Create `AuthController` (tenant staff) — `login` (email+password), `me`, `logout`
+- [ ] Create `CustomerAuthController` (tenant customer) — `login` (email+password), `register`, `me`, `logout`
+- [ ] Apply `auth:staff` / `auth:customer` middleware to appropriate tenant route groups
 - [ ] Create `CheckRole` middleware — validates `user.role` against allowed roles per route group
 - [ ] Create `CheckTierPermission` middleware — validates tenant's active tier has required permission key before allowing route
 - [ ] Create Policy base class `TenantPolicy` — all tenant policies extend this, ensures user belongs to same tenant
@@ -440,6 +442,44 @@ BLOCK 1 (Foundation)
                           └── BLOCK 13 (Central Admin APIs) ← depends on 2 & 3
 BLOCK 14 (Hardening)       ← depends on all above
 BLOCK 15 (Deployment)      ← last
+```
+
+---
+
+## Architecture Rules
+
+### Service Layer — mandatory
+
+All business logic lives in service classes under `app/Services/`. Controllers are thin HTTP adapters only.
+
+**Controllers must only:**
+- Resolve the incoming request (via FormRequest or `$request`)
+- Call one service method
+- Return a response or API Resource
+
+**Controllers must never contain:**
+- Database queries
+- Eloquent model interactions (beyond passing IDs to a service)
+- Conditional business logic (if/else based on domain state)
+- Transaction management
+- Event dispatching
+- Job dispatching
+
+**Service class rules:**
+- One service per domain concept: `OtpService`, `BookingConversionService`, `TenantProvisioningService`, `PaymobService`, etc.
+- Services live in `app/Services/` (central services in `app/Services/Central/`, tenant services in `app/Services/Tenant/`)
+- Services may call other services, repositories, or models directly
+- Services own all `DB::transaction()` blocks
+- Services dispatch events and jobs
+- Services are injected via constructor — never instantiated with `new` in controllers
+
+**Example of correct structure:**
+```
+OtpController@confirm   →   OtpService::verify()
+                                  └── BookingConversionService::convertDraft()
+                                            └── DB::transaction(...)
+                                            └── event(BookingCreated)
+                                            └── Bus::dispatch(GenerateQrCodeJob)
 ```
 
 ---
