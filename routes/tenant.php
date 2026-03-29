@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Tenant\Auth\AuthController;
+use App\Http\Controllers\Tenant\Auth\CustomerAuthController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 |
 | Guards:
 |   auth:staff    — Tenant\User (email + password, Sanctum token)
-|   auth:customer — Tenant\Customer (OTP only, Sanctum token)
+|   auth:customer — Tenant\Customer (email+password now; OTP in Block 7)
 |
 */
 
@@ -22,9 +24,20 @@ use Illuminate\Support\Facades\Route;
 // Staff auth (no guard — these issue the token)
 // ---------------------------------------------------------------------------
 Route::prefix('auth')->group(function (): void {
-    Route::post('login', fn () => response()->json(['message' => 'staff login stub']))->name('staff.auth.login');
-    Route::post('logout', fn () => response()->json(['message' => 'staff logout stub']))->middleware('auth:staff')->name('staff.auth.logout');
-    Route::get('me', fn () => response()->json(['message' => 'staff me stub']))->middleware('auth:staff')->name('staff.auth.me');
+    Route::post('login',  [AuthController::class, 'login'])->name('staff.auth.login');
+    Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:staff')->name('staff.auth.logout');
+    Route::get('me',      [AuthController::class, 'me'])->middleware('auth:staff')->name('staff.auth.me');
+});
+
+// ---------------------------------------------------------------------------
+// Customer auth (email+password active; OTP wired in Block 7 without
+// touching these route definitions or the CustomerAuthController)
+// ---------------------------------------------------------------------------
+Route::prefix('customer/auth')->group(function (): void {
+    Route::post('login',    [CustomerAuthController::class, 'login'])->name('customer.auth.login');
+    Route::post('register', [CustomerAuthController::class, 'register'])->name('customer.auth.register');
+    Route::post('logout',   [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('customer.auth.logout');
+    Route::get('me',        [CustomerAuthController::class, 'me'])->middleware('auth:customer')->name('customer.auth.me');
 });
 
 // ---------------------------------------------------------------------------
@@ -38,11 +51,11 @@ Route::prefix('staff')->middleware('auth:staff')->group(function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Guest / customer OTP flows (no guard)
+// Guest / customer OTP flows (no guard) — implemented in Block 7
 // ---------------------------------------------------------------------------
 Route::prefix('guest')->group(function (): void {
     Route::post('otp/request', fn () => response()->json(['message' => 'otp request stub']))->name('customer.otp.request');
-    Route::post('otp/verify', fn () => response()->json(['message' => 'otp verify stub']))->name('customer.otp.verify');
+    Route::post('otp/verify',  fn () => response()->json(['message' => 'otp verify stub']))->name('customer.otp.verify');
 });
 
 // ---------------------------------------------------------------------------
@@ -50,5 +63,5 @@ Route::prefix('guest')->group(function (): void {
 // ---------------------------------------------------------------------------
 Route::middleware('auth:customer')->group(function (): void {
     Route::get('bookings', fn () => response()->json(['message' => 'customer bookings stub']))->name('customer.bookings');
-    Route::get('profile', fn () => response()->json(['message' => 'customer profile stub']))->name('customer.profile');
+    Route::get('profile',  fn () => response()->json(['message' => 'customer profile stub']))->name('customer.profile');
 });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Central\CentralAdminController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,21 +20,21 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('central')->group(function (): void {
 
-    // ---------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Central admin auth (no guard — these issue the token)
-    // ---------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     Route::prefix('auth')->group(function (): void {
-        Route::post('login', fn () => response()->json(['message' => 'central admin login stub']))->name('central.auth.login');
-        Route::post('logout', fn () => response()->json(['message' => 'central admin logout stub']))->middleware('auth:central')->name('central.auth.logout');
-        Route::get('me', fn () => response()->json(['message' => 'central admin me stub']))->middleware('auth:central')->name('central.auth.me');
+        Route::post('login',  [CentralAdminController::class, 'login'])->name('central.auth.login');
+        Route::post('logout', [CentralAdminController::class, 'logout'])->middleware('auth:central')->name('central.auth.logout');
+        Route::get('me',      [CentralAdminController::class, 'me'])->middleware('auth:central')->name('central.auth.me');
     });
 
-    // ---------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Central management routes (all require auth:central)
-    // ---------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     Route::middleware('auth:central')->group(function (): void {
         // Tenant provisioning, subscription management, platform settings, etc.
-        // All central management routes go here as features are built.
+        // All central management routes go here as features are built (Blocks 2, 3, 13).
         Route::get('dashboard', fn () => response()->json(['message' => 'central dashboard stub']))->name('central.dashboard');
     });
 

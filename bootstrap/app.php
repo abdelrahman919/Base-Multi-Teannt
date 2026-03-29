@@ -1,14 +1,19 @@
 <?php
 
+use App\Support\ApiResponse;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
-use Spatie\Permission\Middleware\RoleMiddleware;
-use Spatie\Permission\Middleware\PermissionMiddleware;
-use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withProviders([
@@ -35,5 +40,22 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Render all framework exceptions through the unified ApiResponse envelope
+        // so every response — success or error — has the same JSON structure.
+
+        $exceptions->render(function (ValidationException $e) {
+            return ApiResponse::error('Validation failed.', 422, $e->errors());
+        });
+
+        $exceptions->render(function (AuthenticationException $e) {
+            return ApiResponse::error('Unauthenticated.', 401);
+        });
+
+        $exceptions->render(function (AuthorizationException $e) {
+            return ApiResponse::error('Forbidden.', 403);
+        });
+
+        $exceptions->render(function (ModelNotFoundException $e) {
+            return ApiResponse::error('Resource not found.', 404);
+        });
     })->create();
