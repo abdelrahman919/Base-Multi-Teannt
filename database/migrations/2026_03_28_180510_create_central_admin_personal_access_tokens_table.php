@@ -16,7 +16,9 @@ return new class extends Migration
     {
         Schema::connection('central')->create('central_admin_personal_access_tokens', function (Blueprint $table) {
             $table->id();
-            $table->morphs('tokenable');
+            $table->string('tokenable_type');
+            $table->unsignedBigInteger('tokenable_id');
+            $table->index(['tokenable_type', 'tokenable_id'], 'ca_pat_tokenable_index');
             $table->string('name');
             $table->string('token', 64)->unique();
             $table->text('abilities')->nullable();

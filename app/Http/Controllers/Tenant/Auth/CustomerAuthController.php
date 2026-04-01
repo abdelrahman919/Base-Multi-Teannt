@@ -51,7 +51,7 @@ class CustomerAuthController extends Controller
                 'customer' => new CustomerResource($result['customer']),
                 'token'    => $result['token'],
             ],
-            'Logged in successfully.',
+            __('app.auth.logged_in'),
         );
     }
 
@@ -69,7 +69,7 @@ class CustomerAuthController extends Controller
                 'customer' => new CustomerResource($result['customer']),
                 'token'    => $result['token'],
             ],
-            'Registered successfully.',
+            __('app.auth.registered'),
             201,
         );
     }
@@ -83,7 +83,7 @@ class CustomerAuthController extends Controller
     {
         $service->logout($request->user('customer'));
 
-        return ApiResponse::success(null, 'Logged out successfully.');
+        return ApiResponse::success(null, __('app.auth.logged_out'));
     }
 
     /**
@@ -95,7 +95,7 @@ class CustomerAuthController extends Controller
     {
         return ApiResponse::success(
             new CustomerResource($request->user('customer')),
-            'Profile fetched successfully.',
+            __('app.auth.profile_fetched'),
         );
     }
 }

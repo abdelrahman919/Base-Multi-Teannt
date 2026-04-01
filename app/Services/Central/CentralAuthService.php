@@ -21,7 +21,7 @@ class CentralAuthService
         $admin = CentralAdmin::where('email', $credentials['email'])->first();
 
         if (! $admin || ! Hash::check($credentials['password'], $admin->password)) {
-            throw new AuthenticationException('Invalid credentials.');
+            throw new AuthenticationException(__('app.auth.invalid_credentials'));
         }
 
         // Token is routed to central_admin_personal_access_tokens (central DB)

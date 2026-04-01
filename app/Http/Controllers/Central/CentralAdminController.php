@@ -9,6 +9,7 @@ use App\Services\Central\CentralAuthService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CentralAdminController extends Controller
 {
@@ -26,7 +27,7 @@ class CentralAdminController extends Controller
                 'admin' => new CentralAdminResource($result['admin']),
                 'token' => $result['token'],
             ],
-            'Logged in successfully.',
+            __('app.auth.logged_in'),
         );
     }
 
@@ -39,7 +40,7 @@ class CentralAdminController extends Controller
     {
         $service->logout($request->user('central'));
 
-        return ApiResponse::success(null, 'Logged out successfully.');
+        return ApiResponse::success(null, __('app.auth.logged_out'));
     }
 
     /**
@@ -51,7 +52,7 @@ class CentralAdminController extends Controller
     {
         return ApiResponse::success(
             new CentralAdminResource($request->user('central')),
-            'Admin fetched successfully.',
+            __('app.auth.admin_fetched'),
         );
     }
 }

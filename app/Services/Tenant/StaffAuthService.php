@@ -2,6 +2,9 @@
 
 namespace App\Services\Tenant;
 
+use App\Events\Auth\UserLoggedIn;
+use App\Events\Auth\UserLoggedOut;
+use App\Events\Auth\UserLoginFailed;
 use App\Models\Tenant\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Hash;
@@ -26,11 +29,17 @@ class StaffAuthService
         $user = User::where('email', $credentials['email'])->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
-            throw new AuthenticationException('Invalid credentials.');
+            event(new UserLoginFailed(
+                $credentials['email'],
+                request()->ip() ?? '',
+                request()->userAgent() ?? '',
+            ));
+
+            throw new AuthenticationException(__('app.auth.invalid_credentials'));
         }
 
         if (! $user->is_active) {
-            abort(403, 'Account is inactive.');
+            abort(403, __('app.auth.account_inactive'));
         }
 
         // Token name 'staff-session' establishes the naming convention.
@@ -40,6 +49,8 @@ class StaffAuthService
 
         $user->update(['last_login_at' => now()]);
 
+        event(new UserLoggedIn($user, request()->ip() ?? '', request()->userAgent() ?? ''));
+
         return compact('user', 'token');
     }
 
@@ -48,6 +59,8 @@ class StaffAuthService
      */
     public function logout(User $user): void
     {
+        event(new UserLoggedOut($user, request()->ip() ?? '', request()->userAgent() ?? ''));
+
         $user->currentAccessToken()->delete();
     }
 }

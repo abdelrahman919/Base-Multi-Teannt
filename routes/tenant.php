@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Tenant\Auth\AuthController;
 use App\Http\Controllers\Tenant\Auth\CustomerAuthController;
+use App\Http\Controllers\Tenant\ImpersonationController as TenantImpersonationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -46,8 +47,22 @@ Route::prefix('customer/auth')->group(function (): void {
 Route::prefix('staff')->middleware('auth:staff')->group(function (): void {
     // All tenant staff management routes go here.
     // Role-gated sub-groups will be added as features are built.
-    // Example: Route::middleware('role:tenant_admin')->group(...)
     Route::get('/', fn () => response()->json(['message' => 'staff area stub']))->name('staff.index');
+
+    // ---------------------------------------------------------------------------
+    // Impersonation
+    // ---------------------------------------------------------------------------
+
+    // Stop — declared before {userId} group to avoid any routing ambiguity.
+    // The bearer of a staff-impersonation token calls this to end the session.
+    Route::post('impersonation/stop', [TenantImpersonationController::class, 'stop'])
+        ->name('staff.impersonation.stop');
+
+    // Start — tenant_admin role required.
+    Route::middleware('role:tenant_admin')->group(function (): void {
+        Route::post('users/{userId}/impersonate', [TenantImpersonationController::class, 'impersonate'])
+            ->name('staff.impersonation.start');
+    });
 });
 
 // ---------------------------------------------------------------------------

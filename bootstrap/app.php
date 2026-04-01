@@ -20,19 +20,27 @@ return Application::configure(basePath: dirname(__DIR__))
         App\Providers\TenancyServiceProvider::class,
     ])
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        api: __DIR__ . '/../routes/api.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
         then: function (): void {
             // Tenant routes — initialized per-request by domain.
             // All routes in tenant.php run after tenancy is bootstrapped
             // (DB switched, cache prefixed, permission cache cleared).
             Route::middleware(['api', InitializeTenancyByDomain::class])
+                ->prefix('api')
                 ->group(base_path('routes/tenant.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Prepend SetLocale to the API stack so every API request has the correct
+        // locale set before any controller or service runs.
+        $middleware->api(prepend: [
+            \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\LogRequests::class,
+        ]);
+
         $middleware->alias([
             'role'               => RoleMiddleware::class,
             'permission'         => PermissionMiddleware::class,

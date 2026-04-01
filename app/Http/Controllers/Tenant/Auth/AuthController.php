@@ -26,7 +26,7 @@ class AuthController extends Controller
                 'user'  => new StaffUserResource($result['user']),
                 'token' => $result['token'],
             ],
-            'Logged in successfully.',
+            __('app.auth.logged_in'),
         );
     }
 
@@ -39,7 +39,7 @@ class AuthController extends Controller
     {
         $service->logout($request->user('staff'));
 
-        return ApiResponse::success(null, 'Logged out successfully.');
+        return ApiResponse::success(null, __('app.auth.logged_out'));
     }
 
     /**
@@ -51,7 +51,7 @@ class AuthController extends Controller
     {
         return ApiResponse::success(
             new StaffUserResource($request->user('staff')),
-            'User fetched successfully.',
+            __('app.auth.user_fetched'),
         );
     }
 }

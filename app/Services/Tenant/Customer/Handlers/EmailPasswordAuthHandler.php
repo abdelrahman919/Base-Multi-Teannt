@@ -3,6 +3,9 @@
 namespace App\Services\Tenant\Customer\Handlers;
 
 use App\Enums\CustomerAuthMethod;
+use App\Events\Auth\CustomerLoggedIn;
+use App\Events\Auth\CustomerLoginFailed;
+use App\Events\Auth\CustomerRegistered;
 use App\Models\Tenant\Customer;
 use App\Services\Tenant\Customer\Contracts\CustomerAuthHandlerInterface;
 use Illuminate\Auth\AuthenticationException;
@@ -28,11 +31,17 @@ class EmailPasswordAuthHandler implements CustomerAuthHandlerInterface
         $customer = Customer::where('email', $credentials['email'])->first();
 
         if (! $customer) {
-            throw new AuthenticationException('Invalid credentials.');
+            event(new CustomerLoginFailed(
+                $credentials['email'],
+                request()->ip() ?? '',
+                request()->userAgent() ?? '',
+            ));
+
+            throw new AuthenticationException(__('app.auth.invalid_credentials'));
         }
 
         if (! $customer->is_active) {
-            abort(403, 'Account is inactive.');
+            abort(403, __('app.auth.account_inactive'));
         }
 
         // Customer may have been created via OTP (no password set).
@@ -45,12 +54,20 @@ class EmailPasswordAuthHandler implements CustomerAuthHandlerInterface
         }
 
         if (! Hash::check($credentials['password'], $customer->password)) {
-            throw new AuthenticationException('Invalid credentials.');
+            event(new CustomerLoginFailed(
+                $credentials['email'],
+                request()->ip() ?? '',
+                request()->userAgent() ?? '',
+            ));
+
+            throw new AuthenticationException(__('app.auth.invalid_credentials'));
         }
 
         $token = $customer->createToken('customer-session')->plainTextToken;
 
         $customer->update(['last_login_at' => now()]);
+
+        event(new CustomerLoggedIn($customer, request()->ip() ?? '', request()->userAgent() ?? ''));
 
         return compact('customer', 'token');
     }
@@ -68,6 +85,8 @@ class EmailPasswordAuthHandler implements CustomerAuthHandlerInterface
         ]);
 
         $token = $customer->createToken('customer-session')->plainTextToken;
+
+        event(new CustomerRegistered($customer, request()->ip() ?? '', request()->userAgent() ?? ''));
 
         return compact('customer', 'token');
     }

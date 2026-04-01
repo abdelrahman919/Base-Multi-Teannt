@@ -4,6 +4,8 @@
 **Architecture:** Hybrid — central DB for global data, per-tenant DB for all booking/operational data
 **Status:** Block 1 complete · Block 3 partial (models + migrations done, provisioning service pending) · Block 4 partial (config + models done, controllers pending)
 
+> **Scheduled Jobs & Cron Tracking:** Every scheduled Artisan command and queued job added to this project must also be registered in [`SCHEDULED_JOBS.md`](./SCHEDULED_JOBS.md) at the repo root. Keep that file up to date — it is the single source of truth for ops/deployment reference.
+
 > Tasks are ordered strictly by dependency. A block cannot begin until all blocks above it are complete.
 > Each block is self-contained and shippable. Do not start block N+1 while block N has unresolved issues.
 

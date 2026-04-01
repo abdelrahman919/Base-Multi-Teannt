@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Central\CentralAdminController;
+use App\Http\Controllers\Central\ImpersonationController as CentralImpersonationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,6 +37,12 @@ Route::prefix('central')->group(function (): void {
         // Tenant provisioning, subscription management, platform settings, etc.
         // All central management routes go here as features are built (Blocks 2, 3, 13).
         Route::get('dashboard', fn () => response()->json(['message' => 'central dashboard stub']))->name('central.dashboard');
+
+        // Impersonation — central admin impersonates a tenant staff user
+        Route::post(
+            'tenants/{tenantId}/users/{userId}/impersonate',
+            [CentralImpersonationController::class, 'impersonate'],
+        )->name('central.impersonation.start');
     });
 
 });

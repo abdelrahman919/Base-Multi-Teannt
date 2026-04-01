@@ -2,12 +2,22 @@
 
 namespace App\Models\Central;
 
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 class CentralAdmin extends Authenticatable
 {
     use HasApiTokens;
+
+    // Override so Sanctum's createToken() uses CentralPersonalAccessToken
+    // (stored in central_admin_personal_access_tokens on the central DB).
+    // newTokenModel() alone is insufficient — HasApiTokens::tokens() resolves
+    // the model from the global Sanctum singleton, bypassing newTokenModel().
+    public function tokens(): MorphMany
+    {
+        return $this->morphMany(CentralPersonalAccessToken::class, 'tokenable');
+    }
 
     protected $connection = 'central';
 
@@ -34,12 +44,4 @@ class CentralAdmin extends Authenticatable
         ];
     }
 
-    // Override so that central admin tokens are stored in the central DB token table,
-    // not in the default personal_access_tokens table (which lives in tenant DBs).
-    // Using newTokenModel() per-model is correct — do NOT use Sanctum::usePersonalAccessTokenModel()
-    // globally, as that is a singleton and would break tenant token lookups.
-    public function newTokenModel(): string
-    {
-        return CentralPersonalAccessToken::class;
-    }
 }

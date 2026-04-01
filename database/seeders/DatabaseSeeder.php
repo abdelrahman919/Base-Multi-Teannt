@@ -2,22 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Central database seeder entry point.
+ *
+ * Only seeds central-level data (admins, platform config, etc.).
+ * Tenant-level data (permissions, roles, staff) is seeded separately
+ * via Database\Seeders\Tenant\TenantPermissionSeeder, which runs
+ * automatically on each new tenant through TenancyServiceProvider.
+ *
+ * Usage:
+ *   php artisan db:seed
+ */
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            CentralAdminSeeder::class,
         ]);
     }
 }
