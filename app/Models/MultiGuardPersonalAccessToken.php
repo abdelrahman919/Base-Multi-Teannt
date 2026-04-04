@@ -16,6 +16,8 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 class MultiGuardPersonalAccessToken extends PersonalAccessToken
 {
+    protected $table = 'personal_access_tokens';
+
     /**
      * @return PersonalAccessToken|HasAbilities|null
      */

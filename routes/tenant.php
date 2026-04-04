@@ -3,6 +3,7 @@
 use App\Http\Controllers\Tenant\Auth\AuthController;
 use App\Http\Controllers\Tenant\Auth\CustomerAuthController;
 use App\Http\Controllers\Tenant\ImpersonationController as TenantImpersonationController;
+use App\Http\Controllers\Tenant\TenantTestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -79,4 +80,13 @@ Route::prefix('guest')->group(function (): void {
 Route::middleware('auth:customer')->group(function (): void {
     Route::get('bookings', fn () => response()->json(['message' => 'customer bookings stub']))->name('customer.bookings');
     Route::get('profile',  fn () => response()->json(['message' => 'customer profile stub']))->name('customer.profile');
+});
+
+Route::controller(TenantTestController::class)->prefix('test')->group(function (): void {
+    Route::post('test1', 'test1')->name('tenant.test1');
+    Route::post('test2', 'test2')->name('tenant.test2');
+    Route::post('test3', 'test3')->name('tenant.test3');
+    Route::post('test4', 'test4')->name('tenant.test4');
+    Route::post('test5', 'test5')->name('tenant.test5');
+    Route::post('test6', 'test6')->name('tenant.test6');
 });

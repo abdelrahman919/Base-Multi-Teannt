@@ -22,7 +22,9 @@ return [
         explode(',', env('CORS_ALLOWED_ORIGINS', 'http://localhost:3000'))
     )),
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        '#^http://[a-z0-9-]+\.localhost(:\d+)?$#',
+    ],
 
     'allowed_headers' => ['*'],
 

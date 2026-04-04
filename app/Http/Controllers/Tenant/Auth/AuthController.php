@@ -19,7 +19,15 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request, StaffAuthService $service): JsonResponse
     {
+        \Log::info([
+            'email' => $request->input('email'),
+            'password' => $request->input('password'),
+        ]);
         $result = $service->login($request->validated());
+        
+        \Log::info([
+            'result' => $result
+        ]);
 
         return ApiResponse::success(
             [
