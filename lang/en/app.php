@@ -25,6 +25,12 @@ return [
         'already_being_impersonated' => 'This user is already being impersonated in an active session.',
     ],
 
+    'tenants' => [
+        'provisioned'   => 'Tenant provisioned successfully.',
+        'deleted'       => 'Tenant deleted successfully.',
+        'already_exists' => 'A tenant with this slug already exists.',
+    ],
+
     'audit' => [
         'events' => [
             'login'               => 'Successful login',

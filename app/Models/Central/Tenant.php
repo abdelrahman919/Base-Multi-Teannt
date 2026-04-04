@@ -17,6 +17,6 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     // Access as $tenant->name, $tenant->slug, $tenant->status — no explicit cast needed.
     public static function getCustomColumns(): array
     {
-        return ['id', 'tenancy_db_name'];
+        return ['id'];
     }
 }

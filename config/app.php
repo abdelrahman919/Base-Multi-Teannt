@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+
+    'domain_suffix' => env('APP_DOMAIN_SUFFIX', 'localhost'),
+
 ];

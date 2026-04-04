@@ -48,7 +48,9 @@ return [
 
         // ─── Tenant database (template connection — stancl/tenancy rewrites the
         //     database name per request after resolving the tenant from the domain) ───
-        'tenant' => [
+        // Note: must NOT be named 'tenant' — stancl reserves that name for the active
+        // runtime connection and purges it between switches, which would destroy this template.
+        'tenant_template' => [
             'driver'    => 'mysql',
             'host'      => env('TENANT_DB_HOST', '127.0.0.1'),
             'port'      => env('TENANT_DB_PORT', '3306'),

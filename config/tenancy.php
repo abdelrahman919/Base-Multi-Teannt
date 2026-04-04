@@ -16,7 +16,7 @@ return [
      * Only relevant if you're using the domain or subdomain identification middleware.
      */
     'central_domains' => [
-        'admin.platform.com',
+        // 'admin.platform.com',
         '127.0.0.1',
         'localhost',
     ],
@@ -34,6 +34,7 @@ return [
         App\Tenancy\Bootstrappers\PermissionCacheBootstrapper::class,      // 4th — clears spatie in-memory cache on switch
         // Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class, // not needed — no tenant file storage
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class,      // not needed — cache prefix handles Redis
+
     ],
 
     /**
@@ -46,7 +47,7 @@ return [
          * Connection used as a "template" for the dynamically created tenant database connection.
          * Note: don't name your template connection tenant. That name is reserved by package.
          */
-        'template_tenant_connection' => 'tenant',
+        'template_tenant_connection' => 'tenant_template',
 
         /**
          * Tenant database names are created like this:
@@ -195,7 +196,7 @@ return [
      * Parameters used by the tenants:seed command.
      */
     'seeder_parameters' => [
-        '--class' => 'DatabaseSeeder', // root seeder class
+        '--class' => 'Database\\Seeders\\Tenant\\TenantDatabaseSeeder',
         // '--force' => true, // This needs to be true to seed tenant databases in production
     ],
 ];

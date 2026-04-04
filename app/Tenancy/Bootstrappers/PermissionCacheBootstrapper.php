@@ -16,13 +16,15 @@ class PermissionCacheBootstrapper implements TenancyBootstrapper
     // handling multiple tenant jobs in the same PHP process).
     public function bootstrap(Tenant $tenant): void
     {
-        $this->permissionRegistrar->forgetCachedPermissions();
+        // $this->permissionRegistrar->forgetCachedPermissions();
+        $this->permissionRegistrar->cacheKey = 'spatie.permission.cache.tenant.' . $tenant->getTenantKey();
     }
 
     // Called when tenancy is reverted (end of request or explicit revert).
     // Ensures central-domain requests that follow a tenant request start clean.
     public function revert(): void
     {
-        $this->permissionRegistrar->forgetCachedPermissions();
+        // $this->permissionRegistrar->forgetCachedPermissions();
+        $this->permissionRegistrar->cacheKey = 'spatie.permission.cache';
     }
 }
