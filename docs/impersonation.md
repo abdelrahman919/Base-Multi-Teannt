@@ -70,7 +70,7 @@ The impersonation token is a valid `auth:staff` token. All staff endpoints work 
   "data": {
     "id": 7,
     "name": "Ahmed Hassan",
-    "email": "ahmed@venue.com",
+    "email": "user@tenant.com",
     "roles": ["tenant_admin"],
     "permissions": ["..."],
     "impersonating": {

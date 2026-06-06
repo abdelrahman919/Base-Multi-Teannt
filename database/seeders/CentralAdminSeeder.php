@@ -26,7 +26,7 @@ class CentralAdminSeeder extends Seeder
     public function run(): void
     {
         CentralAdmin::firstOrCreate(
-            ['email' => env('SUPER_ADMIN_EMAIL', 'admin@qasr.test')],
+            ['email' => env('SUPER_ADMIN_EMAIL', 'admin@platform.test')],
             [
                 'name'           => env('SUPER_ADMIN_NAME', 'Super Admin'),
                 'password'       => env('SUPER_ADMIN_PASSWORD', 'password'),

@@ -5,7 +5,8 @@
       "Bash(composer show:*)",
       "Bash(php -r \"echo json_decode\\(file_get_contents\\(''vendor/laravel/framework/composer.json''\\)\\)->version ?? ''n/a'';\")",
       "Bash(php artisan:*)",
-      "Bash(php -d memory_limit=512M -r \":*)"
+      "Bash(php -d memory_limit=512M -r \":*)",
+      "mcp__code-review-graph__get_architecture_overview_tool"
     ]
   }
 }

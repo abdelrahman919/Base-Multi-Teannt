@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
  *
  *   $this->call(TenantSuperUserSeeder::class, false, [
  *       'name'     => 'Ahmad Hassan',
- *       'email'    => 'admin@venue.com',
+ *       'email'    => 'admin@tenant.com',
  *       'password' => 'secret123',
  *   ]);
  *

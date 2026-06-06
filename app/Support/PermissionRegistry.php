@@ -3,15 +3,8 @@
 namespace App\Support;
 
 use App\Enums\Role;
-use App\Enums\Permissions\BookingPermission;
-use App\Enums\Permissions\BranchPermission;
-use App\Enums\Permissions\CheckinPermission;
-use App\Enums\Permissions\ReportPermission;
 use App\Enums\Permissions\RolePermission;
-use App\Enums\Permissions\ServicePermission;
 use App\Enums\Permissions\StaffPermission;
-use App\Enums\Permissions\ThemePermission;
-use App\Enums\Permissions\VenuePermission;
 
 /**
  * Single source of truth for all permission slugs and their assignment to default roles.
@@ -19,6 +12,11 @@ use App\Enums\Permissions\VenuePermission;
  * Used by:
  *  - TenantPermissionSeeder  — seeds permissions + roles on tenant provisioning
  *  - PermissionSyncService   — reconciles permissions when a tenant's tier changes
+ *
+ * To add domain-specific permissions:
+ *  1. Create a new enum in App\Enums\Permissions (e.g. ProductPermission)
+ *  2. Import it here and add it to allSlugs()
+ *  3. Map it to roles in rolePermissionMap()
  */
 class PermissionRegistry
 {
@@ -31,14 +29,7 @@ class PermissionRegistry
     public static function allSlugs(): array
     {
         return array_merge(
-            array_column(BookingPermission::cases(), 'value'),
-            array_column(VenuePermission::cases(), 'value'),
-            array_column(ServicePermission::cases(), 'value'),
-            array_column(ReportPermission::cases(), 'value'),
-            array_column(ThemePermission::cases(), 'value'),
             array_column(StaffPermission::cases(), 'value'),
-            array_column(CheckinPermission::cases(), 'value'),
-            array_column(BranchPermission::cases(), 'value'),
             array_column(RolePermission::cases(), 'value'),
         );
     }
@@ -62,9 +53,6 @@ class PermissionRegistry
     /**
      * Maps each default role slug to the permission slugs it should receive on seeding.
      *
-     * This map is the input to TenantPermissionSeeder::run() and
-     * PermissionSyncService::reconcile(). Keep it in sync with the Role enum.
-     *
      * @return array<string, string[]>
      */
     public static function rolePermissionMap(): array
@@ -78,56 +66,6 @@ class PermissionRegistry
 
             // Full access within the tenant.
             Role::TENANT_ADMIN->value => $all,
-
-            // Manage assigned branches; read-only on most admin areas.
-            Role::BRANCH_MANAGER->value => [
-                BookingPermission::VIEW_ANY->value,
-                BookingPermission::VIEW_OWN->value,
-                BookingPermission::UPDATE->value,
-                BookingPermission::CANCEL->value,
-                BookingPermission::EXPORT->value,
-                VenuePermission::VIEW->value,
-                VenuePermission::UPDATE->value,
-                VenuePermission::BLOCK_DATES->value,
-                ServicePermission::VIEW->value,
-                ReportPermission::VIEW->value,
-                ReportPermission::EXPORT->value,
-                ThemePermission::VIEW->value,
-                StaffPermission::VIEW->value,
-                CheckinPermission::VIEW_LOG->value,
-                BranchPermission::VIEW->value,
-                BranchPermission::UPDATE->value,
-            ],
-
-            // Scan QR codes at entry; read-only booking view.
-            Role::CHECKIN_STAFF->value => [
-                BookingPermission::VIEW_ANY->value,
-                BookingPermission::VIEW_OWN->value,
-                VenuePermission::VIEW->value,
-                CheckinPermission::PERFORM_SCAN->value,
-                CheckinPermission::VIEW_LOG->value,
-            ],
-
-            // Manage own services; view bookings that include their service.
-            Role::SERVICE_PROVIDER->value => [
-                BookingPermission::VIEW_OWN->value,
-                VenuePermission::VIEW->value,
-                ServicePermission::VIEW->value,
-                ServicePermission::CREATE->value,
-                ServicePermission::UPDATE->value,
-            ],
-
-            // Read-only access to reports and dashboard.
-            Role::REPORTING_ONLY->value => [
-                BookingPermission::VIEW_ANY->value,
-                BookingPermission::EXPORT->value,
-                VenuePermission::VIEW->value,
-                ServicePermission::VIEW->value,
-                ReportPermission::VIEW->value,
-                ReportPermission::EXPORT->value,
-                CheckinPermission::VIEW_LOG->value,
-                BranchPermission::VIEW->value,
-            ],
         ];
     }
 }

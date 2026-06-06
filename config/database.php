@@ -36,7 +36,7 @@ return [
             'driver'    => 'mysql',
             'host'      => env('CENTRAL_DB_HOST', '127.0.0.1'),
             'port'      => env('CENTRAL_DB_PORT', '3306'),
-            'database'  => env('CENTRAL_DB_DATABASE', 'wedding_saas_central'),
+            'database'  => env('CENTRAL_DB_DATABASE', 'saas_central'),
             'username'  => env('CENTRAL_DB_USERNAME', 'root'),
             'password'  => env('CENTRAL_DB_PASSWORD', ''),
             'charset'   => 'utf8mb4',

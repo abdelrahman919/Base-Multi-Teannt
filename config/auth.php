@@ -47,7 +47,7 @@ return [
             'provider' => 'staff',
         ],
 
-        // Booking customers — OTP or email + password auth, scoped to tenant DB
+        // Tenant customers — OTP or email + password auth, scoped to tenant DB
         'customer' => [
             'driver' => 'sanctum',
             'provider' => 'customers',

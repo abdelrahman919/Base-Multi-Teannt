@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Booking customers. May authenticate via phone OTP or email+password — their choice.
+    // Tenant customers. May authenticate via phone OTP or email+password — their choice.
     // Phone is nullable (email-only registration) and email is nullable (OTP-only registration).
     // At least one of phone or email will always be present — enforced at the application layer.
     // Completely separate from staff users. No spatie roles.
