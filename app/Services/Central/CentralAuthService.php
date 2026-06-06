@@ -24,10 +24,9 @@ class CentralAuthService
             throw new AuthenticationException(__('app.auth.invalid_credentials'));
         }
 
-        // Token is routed to central_admin_personal_access_tokens (central DB)
-        // via CentralAdmin::newTokenModel() — never touches tenant token tables.
-        // Token name 'central-session' establishes the naming convention;
-        // impersonation tokens will use a distinct name for audit purposes.
+        // Token stored in personal_access_tokens on the central DB (via
+        // CentralAdmin's $connection = 'central'). Token name 'central-session'
+        // establishes the naming convention.
         $token = $admin->createToken('central-session')->plainTextToken;
 
         $admin->update(['last_login_at' => now()]);

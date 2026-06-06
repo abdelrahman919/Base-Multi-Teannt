@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\Central\CentralAdmin;
-use App\Models\MultiGuardPersonalAccessToken;
 use App\Models\Tenant\User as TenantUser;
 use App\Services\Impersonation\ImpersonationService;
 use App\Services\Tenant\Customer\CustomerAuthService;
@@ -11,16 +10,11 @@ use App\Services\Tenant\Customer\Handlers\EmailPasswordAuthHandler;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Tell Sanctum to use our multi-guard token model so that findToken()
-        // searches both the central DB (CentralAdmin) and tenant DB (staff/customer).
-        Sanctum::usePersonalAccessTokenModel(MultiGuardPersonalAccessToken::class);
-
         // Bind CustomerAuthService with all active auth handlers.
         // To add a new customer auth method, implement CustomerAuthHandlerInterface
         // and add it to this array — no other changes needed.
@@ -47,9 +41,9 @@ class AppServiceProvider extends ServiceProvider
             // BYPASS 1: Central super admin — bypasses all Gate/Policy checks.
             //
             // Cross-context escalation is structurally impossible:
-            // CentralAdmin tokens are stored in central_admin_personal_access_tokens
-            // on the central DB and are never found in tenant personal_access_tokens
-            // tables, so a CentralAdmin can never authenticate on a tenant route.
+            // Central routes run on the central DB, tenant routes on tenant DBs.
+            // Each has its own personal_access_tokens table, so a CentralAdmin
+            // token can never be found on a tenant route.
             if ($user instanceof CentralAdmin && $user->is_super_admin === true) {
                 return true;
             }
